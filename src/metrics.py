@@ -2,6 +2,8 @@ import pandas as pd
 
 
 def attrition_rate(df: pd.DataFrame) -> float:
+    if len(df) == 0:
+        return 0.0
     leavers = df[df["attrition"] == "Yes"]
     return round((len(leavers) / len(df)) * 100, 2)
 
@@ -22,6 +24,15 @@ def attrition_by_overtime(df: pd.DataFrame) -> pd.DataFrame:
     )
     grouped["attrition_rate"] = round((grouped["leavers"] / grouped["employees"]) * 100, 2)
     return grouped.reset_index()
+
+
+def attrition_by_travel(df: pd.DataFrame) -> pd.DataFrame:
+    grouped = df.groupby("travel_frequency").agg(
+        employees=("employee_id", "count"),
+        leavers=("attrition", lambda s: (s == "Yes").sum()),
+    )
+    grouped["attrition_rate"] = round((grouped["leavers"] / grouped["employees"]) * 100, 2)
+    return grouped.sort_values("attrition_rate", ascending=False).reset_index()
 
 
 def average_income_by_attrition(df: pd.DataFrame) -> pd.DataFrame:

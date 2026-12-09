@@ -27,6 +27,9 @@ def clean_employee_data(df: pd.DataFrame) -> pd.DataFrame:
     cleaned["department"] = cleaned["department"].fillna("Unknown").str.strip()
     cleaned["overtime"] = cleaned["overtime"].fillna("No").str.strip()
     cleaned["travel_frequency"] = cleaned["travel_frequency"].fillna("Rarely").str.strip()
+    # We can't tell whether an employee with a blank attrition value left or stayed,
+    # so leave them out rather than quietly counting them as "stayed".
+    cleaned = cleaned.dropna(subset=["attrition"])
     cleaned["attrition"] = cleaned["attrition"].astype(str).str.strip().str.title()
     cleaned["job_satisfaction"] = cleaned["job_satisfaction"].fillna(3)
     cleaned["monthly_income"] = cleaned["monthly_income"].fillna(cleaned["monthly_income"].median())
